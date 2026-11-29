@@ -53,7 +53,7 @@ The contributions of this paper are:
 \section{Related Work}\label{sec:related}
 Diffusion models are learned to perform the reverse of a continuous noising procedure and produce good quality image synthesis~\cite{ho}. Latent Diffusion makes them more efficient through denoising the compressed latent space of an autoencoder instead of pixels~\cite{rombach}. Both approaches are purely classical, and we employ the idea of latent denoising with a convolutional network (U-Net)~\cite{unet} as a baseline.
 
-There are several attempts to embed quantum circuits into diffusion models. Kolle et al.~\cite{kolle} found that a dense circuit with approximately 1,000 parameters outperforms a classically similar architecture on $8\times8$ MNIST, although a more complex U-Net is still superior. Cacioppo et al.~\cite{cacioppo} employ circuits as the denoiser and conclude that the latent denoising of autoencoders provides significantly better FID score than the full quantum model, yet only for $8\times8$ MNIST images and only qualitatively compare to the classical one. Zhang et al.~\cite{zhang}, Parigi et al.~\cite{parigi}, and Huang et al.~\cite{huang} investigate quantum states and toy data, digit images with quantum GAN on hardware. All these works demonstrate that quantum circuits can be learned for denoising and generating but they involve small data, quantum data, or a different problem. None of these works implements a patch-wise latent image denoiser.
+There are several attempts to embed quantum circuits into diffusion models. K\"olle et al.~\cite{kolle} found that a dense circuit with approximately 1,000 parameters outperforms a classically similar architecture on $8\times8$ MNIST, although a more complex U-Net is still superior. Cacioppo et al.~\cite{cacioppo} employ circuits as the denoiser and conclude that the latent denoising of autoencoders provides significantly better FID score than the full quantum model, yet only for $8\times8$ MNIST images and only qualitatively compare to the classical one. Zhang et al.~\cite{zhang}, Parigi et al.~\cite{parigi}, and Huang et al.~\cite{huang} investigate quantum states and toy data, digit images with quantum GAN on hardware. All these works demonstrate that quantum circuits can be learned for denoising and generating but they involve small data, quantum data, or a different problem. None of these works implements a patch-wise latent image denoiser.
 
 Also, there are several papers on circuit design. Encodings with feature map~\cite{havlicek} and data re-uploading~\cite{schuld,salinas} increase the representational power of a circuit, and we employ both ideas. Deep random circuits may suffer from vanishing gradients~\cite{mcclean}, and we keep them shallow. Bowles et al.~\cite{bowles} showed that the simplest classical models often surpass the quantum ones and that the lack of entanglement in circuits usually does not harm, and we add a strong classical baseline and an ablation of the circuit output as a result.
 
@@ -119,7 +119,7 @@ PHQD cleans up the latent space representation of an image by removing the Gauss
 \end{figure*}
 
 \subsection{Data and Preprocessing}
-We work with Fashion-MNIST dataset~\cite{fmnist} containing 60{,}000 training and 10{,}000 testing images of size $28\times28$. We normalize pixels using mean 0.5 and standard deviation 0.5 such that each pixel is in $[-1,1]$. The encoder of the trained frozen autoencoder represents each image as a latent map$z\in\mathbb{R}^{64\times7\times7}$, which is corrupted as
+We work with Fashion-MNIST dataset~\cite{fmnist} containing 60{,}000 training and 10{,}000 testing images of size $28\times28$. We normalize pixels using mean 0.5 and standard deviation 0.5 such that each pixel is in $[-1,1]$. The encoder of the trained frozen autoencoder represents each image as a latent map $z\in\mathbb{R}^{64\times7\times7}$, which is corrupted as
 \begin{equation}
     \tilde z = z+\sigma\epsilon,\qquad \epsilon\sim\mathcal{N}(0,I),\quad \sigma=0.3.
 \end{equation}
@@ -194,7 +194,7 @@ We report MSE, PSNR $=10\log_{10}(1/\mathrm{MSE})$ and SSIM between decoded and 
 All experiments are performed using Fashion-MNIST~\cite{fmnist}; it contains 60{,}000 training images and 10{,}000 test images that have size $28\times28$ and are greyscale. Images are loaded using \texttt{torchvision}. Pixel values are normalized by subtracting 0.5 and dividing by 0.5. No validation split is kept aside, and only the test split is used for monitoring and testing. Training is done on the entire training split for the autoencoder. To make the circuit simulation manageable, we only work with a subset of data; EPQD models train on 30 training and 8 test batches of latent patches with no more than 8{,}000 patches for quantum fine-tuning, while MLP and U-Net models work with 50 training and 10 test batches. Noise is applied to latent features not pixel values ($\tilde p=p+\epsilon$; $\epsilon\sim\mathcal{N}(0,0.3^2I)$). Only the standalone stitching network uses noise level of 0.15.
 
 \subsection{Environment and Configuration}
-Models were created using PyTorch (2.1 and above), while the circuits in PennyLane (0.40 and above) are simulated using the classical \texttt{default.qubit} device; hence, there was neither any need for a quantum device nor any hardware noise in this experiment. A GPU will be used during training if available, otherwise, the CPU is used, while the FID is evaluated on the CPU. These experiments were conducted on [hardware details]. Models used ADAM optimizer with cosine annealing, and Table~\ref{tab:hyper} shows the number of epochs, learning rate and batch size of each of the models. Each model was trained only once without any repetition, with a constant seed value of 42 being used for FID and V2 benchmark noise.
+Models were created using PyTorch (2.1 and above), while the circuits in PennyLane (0.40 and above) are simulated using the classical \texttt{default.qubit} device; hence, there was neither any need for a quantum device nor any hardware noise in this experiment. A GPU will be used during training if available, otherwise, the CPU is used, while the FID is evaluated on the CPU. These experiments were conducted on [hardware details]. Models used the Adam optimizer with cosine annealing, and Table~\ref{tab:hyper} shows the number of epochs, learning rate and batch size of each of the models. Each model was trained only once without any repetition, with a constant seed value of 42 being used for FID and V2 benchmark noise.
 
 \begin{table}[t]
 \centering
@@ -271,95 +271,62 @@ This paper has a number of limitations. All computations are performed in the fr
 
 \section{Conclusion and Future Work}
 This paper presents PHQD, a patch-based modular hybrid quantum-classical denoising pipeline for Fashion-MNIST using latent representation. The pipeline makes use of a convolutional autoencoder to derive low-dimensional latent map representation, overlapping patch extraction to generate 256-dimensional patch vectors, and EPQD models to infer clean latent patches. The model consists of four classical four qubit circuits and a six-qubit circuit V2 with re-uploaded data, Pauli $X$, $Y$, $Z$ measurements, and refinement using StitchingCNN. Classical MLP and U-Net models are used as baselines. The last conclusion should specify which model did better in the benchmark experiment in terms of numbers derived from experiments.
+\section*{Disclosure of Interests}
+The authors have no competing interests to declare that are relevant to the content of this article.
+
 \begin{thebibliography}{18}
 \bibitem{ho}
-J. Ho, A. Jain, and P. Abbeel,
-Denoising diffusion probabilistic models.
-In: Advances in Neural Information Processing Systems 33, 6840--6851 (2020).
+Ho, J., Jain, A., Abbeel, P.: Denoising diffusion probabilistic models. In: Advances in Neural Information Processing Systems. vol. 33, pp. 6840--6851 (2020)
 
 \bibitem{rombach}
-R. Rombach, A. Blattmann, D. Lorenz, P. Esser, and B. Ommer,
-High-resolution image synthesis with latent diffusion models.
-In: IEEE/CVF Conference on Computer Vision and Pattern Recognition, 10684--10695 (2022).
+Rombach, R., Blattmann, A., Lorenz, D., Esser, P., Ommer, B.: High-resolution image synthesis with latent diffusion models. In: IEEE/CVF Conference on Computer Vision and Pattern Recognition. pp. 10684--10695 (2022)
 
 \bibitem{cerezo}
-M. Cerezo et al.,
-Variational quantum algorithms.
-Nature Reviews Physics 3(9), 625--644 (2021).
+Cerezo, M., et al.: Variational quantum algorithms. Nature Reviews Physics \textbf{3}(9), 625--644 (2021)
 
 \bibitem{benedetti}
-M. Benedetti, E. Lloyd, S. Sack, and M. Fiorentini,
-Parameterized quantum circuits as machine learning models.
-Quantum Science and Technology 4(4), 043001 (2019).
+Benedetti, M., Lloyd, E., Sack, S., Fiorentini, M.: Parameterized quantum circuits as machine learning models. Quantum Science and Technology \textbf{4}(4), 043001 (2019)
 
 \bibitem{preskill}
-J. Preskill,
-Quantum computing in the NISQ era and beyond.
-Quantum 2, 79 (2018).
+Preskill, J.: Quantum computing in the NISQ era and beyond. Quantum \textbf{2}, 79 (2018)
 
 \bibitem{havlicek}
-V. Havl\'{\i}\v{c}ek et al.,
-Supervised learning with quantum-enhanced feature spaces.
-Nature 567(7747), 209--212 (2019).
+Havl\'{\i}\v{c}ek, V., et al.: Supervised learning with quantum-enhanced feature spaces. Nature \textbf{567}(7747), 209--212 (2019)
 
 \bibitem{schuld}
-M. Schuld, R. Sweke, and J. J. Meyer,
-Effect of data encoding on the expressive power of variational quantum-machine-learning models.
-Physical Review A 103(3), 032430 (2021).
+Schuld, M., Sweke, R., Meyer, J.J.: Effect of data encoding on the expressive power of variational quantum-machine-learning models. Physical Review A \textbf{103}(3), 032430 (2021)
 
 \bibitem{mcclean}
-J. R. McClean, S. Boixo, V. N. Smelyanskiy, R. Babbush, and H. Neven,
-Barren plateaus in quantum neural network training landscapes.
-Nature Communications 9, 4812 (2018).
+McClean, J.R., Boixo, S., Smelyanskiy, V.N., Babbush, R., Neven, H.: Barren plateaus in quantum neural network training landscapes. Nature Communications \textbf{9}, 4812 (2018)
 
 \bibitem{kolle}
-M. K\"olle et al.,
-Quantum denoising diffusion models.
-arXiv:2401.07049 (2024).
+K\"olle, M., et al.: Quantum denoising diffusion models. arXiv preprint arXiv:2401.07049 (2024)
 
 \bibitem{cacioppo}
-A. Cacioppo, L. Colantonio, S. Bordoni, and S. Giagu,
-Quantum diffusion models.
-arXiv:2311.15444 (2023).
+Cacioppo, A., Colantonio, L., Bordoni, S., Giagu, S.: Quantum diffusion models. arXiv preprint arXiv:2311.15444 (2023)
 
 \bibitem{zhang}
-B. Zhang, P. Xu, X. Chen, and Q. Zhuang,
-Generative quantum machine learning via denoising diffusion probabilistic models.
-Physical Review Letters 132(10), 100602 (2024).
+Zhang, B., Xu, P., Chen, X., Zhuang, Q.: Generative quantum machine learning via denoising diffusion probabilistic models. Physical Review Letters \textbf{132}(10), 100602 (2024)
 
 \bibitem{huang}
-H.-L. Huang et al.,
-Experimental quantum generative adversarial networks for image generation.
-Physical Review Applied 16(2), 024051 (2021).
+Huang, H.L., et al.: Experimental quantum generative adversarial networks for image generation. Physical Review Applied \textbf{16}(2), 024051 (2021)
 
 \bibitem{bowles}
-J. Bowles, S. Ahmed, and M. Schuld,
-Better than classical? The subtle art of benchmarking quantum machine learning models.
-arXiv:2403.07059 (2024).
+Bowles, J., Ahmed, S., Schuld, M.: Better than classical? The subtle art of benchmarking quantum machine learning models. arXiv preprint arXiv:2403.07059 (2024)
 
 \bibitem{fmnist}
-H. Xiao, K. Rasul, and R. Vollgraf,
-Fashion-MNIST: A novel image dataset for benchmarking machine learning algorithms.
-arXiv:1708.07747 (2017).
+Xiao, H., Rasul, K., Vollgraf, R.: Fashion-MNIST: A novel image dataset for benchmarking machine learning algorithms. arXiv preprint arXiv:1708.07747 (2017)
 
 \bibitem{unet}
-O. Ronneberger, P. Fischer, and T. Brox,
-U-Net: Convolutional networks for biomedical image segmentation.
-In: Medical Image Computing and Computer-Assisted Intervention, LNCS 9351, 234--241 (2015).
+Ronneberger, O., Fischer, P., Brox, T.: U-Net: Convolutional networks for biomedical image segmentation. In: Medical Image Computing and Computer-Assisted Intervention. LNCS, vol. 9351, pp. 234--241. Springer (2015)
 
 \bibitem{parigi}
-M. Parigi, S. Martina, and F. Caruso,
-Quantum-noise-driven generative diffusion models.
-arXiv:2308.12013 (2023).
+Parigi, M., Martina, S., Caruso, F.: Quantum-noise-driven generative diffusion models. arXiv preprint arXiv:2308.12013 (2023)
 
 \bibitem{salinas}
-A. P\'erez-Salinas, A. Cervera-Lierta, E. Gil-Fuster, and J. I. Latorre,
-Data re-uploading for a universal quantum classifier.
-Quantum 4, 226 (2020).
+P\'erez-Salinas, A., Cervera-Lierta, A., Gil-Fuster, E., Latorre, J.I.: Data re-uploading for a universal quantum classifier. Quantum \textbf{4}, 226 (2020)
 
 \bibitem{fid}
-M. Heusel, H. Ramsauer, T. Unterthiner, B. Nessler, and S. Hochreiter,
-GANs trained by a two time-scale update rule converge to a local Nash equilibrium.
-In: Advances in Neural Information Processing Systems 30, 6626--6637 (2017).
+Heusel, M., Ramsauer, H., Unterthiner, T., Nessler, B., Hochreiter, S.: GANs trained by a two time-scale update rule converge to a local Nash equilibrium. In: Advances in Neural Information Processing Systems. vol. 30, pp. 6626--6637 (2017)
 \end{thebibliography}
 \end{document}
