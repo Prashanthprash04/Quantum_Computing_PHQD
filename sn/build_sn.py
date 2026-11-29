@@ -1,6 +1,6 @@
 R=lambda f:open(f).read()
 
-front=r"""\documentclass[sn-mathphys-num]{sn-jnl}
+front=r"""\documentclass[sn-mathphys,Numbered]{sn-jnl}
 \usepackage{graphicx}
 \usepackage{multirow}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -9,6 +9,7 @@ front=r"""\documentclass[sn-mathphys-num]{sn-jnl}
 \usepackage[title]{appendix}
 \usepackage{xcolor}
 \usepackage{textcomp}
+\usepackage{manyfoot}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{algorithm}

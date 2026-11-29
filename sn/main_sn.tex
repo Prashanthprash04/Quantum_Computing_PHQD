@@ -1,4 +1,4 @@
-\documentclass[sn-mathphys-num]{sn-jnl}
+\documentclass[sn-mathphys,Numbered]{sn-jnl}
 \usepackage{graphicx}
 \usepackage{multirow}
 \usepackage{amsmath,amssymb,amsfonts}
@@ -7,11 +7,13 @@
 \usepackage[title]{appendix}
 \usepackage{xcolor}
 \usepackage{textcomp}
+\usepackage{manyfoot}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{algorithm}
 \usepackage{algorithmicx}
 \usepackage{algpseudocode}
+\usepackage{listings}
 \usepackage{placeins}
 \raggedbottom
 
@@ -315,7 +317,7 @@ Images are decoded and mapped to $[0,1]$ before evaluation. We report the mean s
 \end{equation}
 and is computed on 1{,}000 test images. The V2 benchmark uses 64 test images and also reports RMSE, mean absolute error and cosine similarity. Lower MSE and FID and higher PSNR and SSIM indicate better results.
 
-\section{Results}\label{sec:results}
+\section{Results and Discussion}\label{sec:results}
 
 \subsection{Quantitative Results}
 Table~\ref{tab:results} compares all models on 32 test images after decoding, with latent noise $\sigma=0.3$. The noisy input reaches an MSE of 0.00416, and the clean autoencoder output (0.00026) is the best any latent denoiser can reach. All denoisers improve on the noisy input. The MLP is the best denoiser on MSE, PSNR and SSIM. The four EPQD models are second and are close to each other, and EPQD-L is the best of them. The U-Net has the highest MSE of the denoisers, but it has the best FID, followed by the MLP. The EPQD models reduce the FID from 89.7 to about 70, which is worse than both classical baselines.
