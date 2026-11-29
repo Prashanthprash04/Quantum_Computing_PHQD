@@ -1,0 +1,164 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{benedetti}
+Benedetti, M., Lloyd, E., Sack, S., Fiorentini, M.: Parameterized quantum
+  circuits as machine learning models. Quantum Science and Technology
+  \textbf{4}(4),  043001 (2019)
+
+\bibitem{bergholm}
+Bergholm, V., et~al.: {PennyLane}: automatic differentiation of hybrid
+  quantum-classical computations. arXiv preprint arXiv:1811.04968 (2018)
+
+\bibitem{bowles}
+Bowles, J., Ahmed, S., Schuld, M.: Better than classical? {T}he subtle art of
+  benchmarking quantum machine learning models. arXiv preprint arXiv:2403.07059
+  (2024)
+
+\bibitem{cacioppo}
+Cacioppo, A., Colantonio, L., Bordoni, S., Giagu, S.: Quantum diffusion models.
+  arXiv preprint arXiv:2311.15444 (2023)
+
+\bibitem{cerezo2}
+Cerezo, M., Sone, A., Volkoff, T., Cincio, L., Coles, P.J.: Cost function
+  dependent barren plateaus in shallow parametrized quantum circuits. Nature
+  Communications  \textbf{12}, ~1791 (2021)
+
+\bibitem{cerezo}
+Cerezo, M., et~al.: Variational quantum algorithms. Nature Reviews Physics
+  \textbf{3}(9),  625--644 (2021)
+
+\bibitem{cong}
+Cong, I., Choi, S., Lukin, M.D.: Quantum convolutional neural networks. Nature
+  Physics  \textbf{15}(12),  1273--1278 (2019)
+
+\bibitem{du}
+Du, Y., Hsieh, M.H., Liu, T., Tao, D.: Expressive power of parametrized quantum
+  circuits. Physical Review Research  \textbf{2}(3),  033125 (2020)
+
+\bibitem{havlicek}
+Havl{\'\i}{\v c}ek, V., et~al.: Supervised learning with quantum-enhanced
+  feature spaces. Nature  \textbf{567}(7747),  209--212 (2019)
+
+\bibitem{henderson}
+Henderson, M., Shakya, S., Pradhan, S., Cook, T.: Quanvolutional neural
+  networks: powering image recognition with quantum circuits. Quantum Machine
+  Intelligence  \textbf{2}(1), ~2 (2020)
+
+\bibitem{fid}
+Heusel, M., Ramsauer, H., Unterthiner, T., Nessler, B., Hochreiter, S.: {GANs}
+  trained by a two time-scale update rule converge to a local {N}ash
+  equilibrium. In: Advances in Neural Information Processing Systems. vol.~30,
+  pp. 6626--6637 (2017)
+
+\bibitem{ho}
+Ho, J., Jain, A., Abbeel, P.: Denoising diffusion probabilistic models. In:
+  Advances in Neural Information Processing Systems. vol.~33, pp. 6840--6851
+  (2020)
+
+\bibitem{huang}
+Huang, H.L., et~al.: Experimental quantum generative adversarial networks for
+  image generation. Physical Review Applied  \textbf{16}(2),  024051 (2021)
+
+\bibitem{kandala}
+Kandala, A., et~al.: Hardware-efficient variational quantum eigensolver for
+  small molecules and quantum magnets. Nature  \textbf{549}(7671),  242--246
+  (2017)
+
+\bibitem{kingma}
+Kingma, D.P., Ba, J.: Adam: a method for stochastic optimization. In:
+  International Conference on Learning Representations (2015)
+
+\bibitem{kolle}
+K{\"o}lle, M., et~al.: Quantum denoising diffusion models. arXiv preprint
+  arXiv:2401.07049 (2024)
+
+\bibitem{lloyd}
+Lloyd, S., Weedbrook, C.: Quantum generative adversarial learning. Physical
+  Review Letters  \textbf{121}(4),  040502 (2018)
+
+\bibitem{mari}
+Mari, A., Bromley, T.R., Izaac, J., Schuld, M., Killoran, N.: Transfer learning
+  in hybrid classical-quantum neural networks. Quantum  \textbf{4}, ~340 (2020)
+
+\bibitem{mcclean}
+McClean, J.R., Boixo, S., Smelyanskiy, V.N., Babbush, R., Neven, H.: Barren
+  plateaus in quantum neural network training landscapes. Nature Communications
+   \textbf{9}, ~4812 (2018)
+
+\bibitem{parigi}
+Parigi, M., Martina, S., Caruso, F.: Quantum-noise-driven generative diffusion
+  models. arXiv preprint arXiv:2308.12013 (2023)
+
+\bibitem{paszke}
+Paszke, A., et~al.: {PyTorch}: an imperative style, high-performance deep
+  learning library. In: Advances in Neural Information Processing Systems.
+  vol.~32, pp. 8024--8035 (2019)
+
+\bibitem{salinas}
+P{\'e}rez-Salinas, A., Cervera-Lierta, A., Gil-Fuster, E., Latorre, J.I.: Data
+  re-uploading for a universal quantum classifier. Quantum  \textbf{4}, ~226
+  (2020)
+
+\bibitem{preskill}
+Preskill, J.: Quantum computing in the {NISQ} era and beyond. Quantum
+  \textbf{2}, ~79 (2018)
+
+\bibitem{rombach}
+Rombach, R., Blattmann, A., Lorenz, D., Esser, P., Ommer, B.: High-resolution
+  image synthesis with latent diffusion models. In: IEEE/CVF Conference on
+  Computer Vision and Pattern Recognition. pp. 10684--10695 (2022)
+
+\bibitem{romero}
+Romero, J., Olson, J.P., Aspuru-Guzik, A.: Quantum autoencoders for efficient
+  compression of quantum data. Quantum Science and Technology  \textbf{2}(4),
+  045001 (2017)
+
+\bibitem{unet}
+Ronneberger, O., Fischer, P., Brox, T.: {U-Net}: convolutional networks for
+  biomedical image segmentation. In: Medical Image Computing and
+  Computer-Assisted Intervention. LNCS, vol.~9351, pp. 234--241. Springer
+  (2015)
+
+\bibitem{schuld2}
+Schuld, M., Bergholm, V., Gogolin, C., Izaac, J., Killoran, N.: Evaluating
+  analytic gradients on quantum hardware. Physical Review A  \textbf{99}(3),
+  032331 (2019)
+
+\bibitem{schuld}
+Schuld, M., Sweke, R., Meyer, J.J.: Effect of data encoding on the expressive
+  power of variational quantum-machine-learning models. Physical Review A
+  \textbf{103}(3),  032430 (2021)
+
+\bibitem{sim}
+Sim, S., Johnson, P.D., Aspuru-Guzik, A.: Expressibility and entangling
+  capability of parameterized quantum circuits for hybrid quantum-classical
+  algorithms. Advanced Quantum Technologies  \textbf{2}(12),  1900070 (2019)
+
+\bibitem{wang2}
+Wang, S., et~al.: Noise-induced barren plateaus in variational quantum
+  algorithms. Nature Communications  \textbf{12}, ~6961 (2021)
+
+\bibitem{wang}
+Wang, Z., Bovik, A.C., Sheikh, H.R., Simoncelli, E.P.: Image quality
+  assessment: from error visibility to structural similarity. IEEE Transactions
+  on Image Processing  \textbf{13}(4),  600--612 (2004)
+
+\bibitem{fmnist}
+Xiao, H., Rasul, K., Vollgraf, R.: Fashion-{MNIST}: a novel image dataset for
+  benchmarking machine learning algorithms. arXiv preprint arXiv:1708.07747
+  (2017)
+
+\bibitem{zhang}
+Zhang, B., Xu, P., Chen, X., Zhuang, Q.: Generative quantum machine learning
+  via denoising diffusion probabilistic models. Physical Review Letters
+  \textbf{132}(10),  100602 (2024)
+
+\bibitem{dncnn}
+Zhang, K., Zuo, W., Chen, Y., Meng, D., Zhang, L.: Beyond a {G}aussian
+  denoiser: residual learning of deep {CNN} for image denoising. IEEE
+  Transactions on Image Processing  \textbf{26}(7),  3142--3155 (2017)
+
+\end{thebibliography}
