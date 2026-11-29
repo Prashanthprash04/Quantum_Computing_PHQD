@@ -11,8 +11,8 @@
 
 \begin{document}
 
-\title{PHQD: Patch-Based Hybrid Quantum Diffusion for Latent-Space Image Denoising}
-\titlerunning{Patch-Based Hybrid Quantum Diffusion}
+\title{PHQD: A Patch-Based Hybrid Quantum--Classical Framework for Latent Image Denoising}
+\titlerunning{Patch-Based Hybrid Quantum--Classical Latent Denoising}
 
 \author{B. Suhas\inst{1} \and C. Vinay Raj\inst{1} \and Guru Prasad\inst{1} \and Hosalli Prashanth\inst{1} \and Srinath Devale\inst{1}}
 \authorrunning{B. Suhas et al.}
@@ -24,76 +24,92 @@ Ballari Institute of Technology and Management, Ballari 583104, India\\
 \maketitle
 
 \begin{abstract}
-Latent-space image denoising lowers computational cost by operating on compact autoencoder features, and parameterized quantum circuits (PQCs) are increasingly explored as trainable components in such models. However, near-term quantum devices offer few qubits, and the contribution of a quantum layer is difficult to separate from that of the surrounding classical network. This work presents PHQD, a patch-based hybrid quantum--classical framework for denoising latent representations of Fashion-MNIST images. A convolutional autoencoder compresses each image into a $64\times7\times7$ latent map, which is corrupted with Gaussian noise ($\sigma=0.3$) and divided into overlapping $2\times2$ patches. A classical network converts each patch into rotation angles, a PQC processes them, and a second classical network reconstructs the denoised patch. Four 4-qubit configurations and an upgraded 6-qubit model, featuring data re-uploading, multi-basis measurement and joint training with a stitching network, are compared with multilayer perceptron (MLP), U-Net and linear regression baselines. On 10,000 test images, the 6-qubit model reduces latent mean squared error from 0.0900 to 0.0216 and achieves a peak signal-to-noise ratio (PSNR) of 25.85\,dB and a structural similarity index of 0.924, outperforming the best 4-qubit model (25.29\,dB). The classical MLP attains a higher PSNR of 25.99\,dB, while linear regression reaches 25.22\,dB, close to the 4-qubit models. Replacing the circuit output with a constant lowers the 6-qubit model to 23.63\,dB, but changes some 4-qubit models by at most 0.03\,dB. The study contributes a modular hybrid denoising pipeline and a comparative ablation analysis, showing that reliance on the quantum layer varies considerably across designs. A quantum advantage is not demonstrated, motivating parameter-matched classical controls.
+By working on small-size autoencoder features, latent-space image denoising saves computational costs, and there is an emerging trend of using parameterized quantum circuits (PQC) as trainable elements of the models. Nevertheless, due to the scarcity of qubits available on near-term quantum devices, it is not clear how much the quantum part contributes to the overall network performance, compared to the classical layers. In this paper, we introduce PHQD, which stands for a patch-based hybrid quantum-classical framework for denoising latent representations of Fashion-MNIST images. First, the convolutional autoencoder maps every image to a latent map of size $64\times7\times7$, which is then corrupted with Gaussian noise ($\sigma=0.3$) and split into overlapping patches of size $2\times2$. Then, the classical network encodes the patches in the form of rotation angles, PQC applies these rotations to qubits, and finally, another classical network reconstructs the patch from the results. We compare four 4-qubit setups, one of which has been improved with the addition of the 6-qubits, data re-uploading, multi-basis measurements and joint learning with a stitching network. As a benchmark we use MLP, U-Net and linear regression methods. On 10,000 test images, the 6-qubit model brings latent MSE down from 0.0900 to 0.0216, gets 25.85 dB PSNR and 0.924 SSIM, beating the best 4-qubit model PSNR score of 25.29 dB. Classically, MLP provides even better 25.99 dB PSNR, and linear regression achieves 25.22 dB, which is only slightly lower than 4-qubit models. By replacing the output of the PQC with a constant, we can drop the 6-qubit model performance to 23.63 dB, but 4-qubit architectures do not change their performance by more than 0.03 dB.
 
 \keywords{Quantum Machine Learning \and Parameterized Quantum Circuits \and Latent Image Denoising \and Hybrid Learning \and Ablation Study}
 \end{abstract}
 \section{Introduction}\label{sec:intro}
-Image denoising, the recovery of a clean image from a corrupted observation, is a basic problem in computer vision and the core learning step of denoising diffusion models~\cite{ho}. Because operating directly on pixels is computationally expensive, latent-space methods first compress images with an autoencoder and then process the compact representation~\cite{rombach}. In parallel, variational quantum algorithms have made parameterized quantum circuits (PQCs) a common building block of hybrid quantum--classical learning~\cite{cerezo,benedetti}, raising the question of whether such circuits can serve as useful components of image reconstruction models.
+Image denoising, the task of recovering a clear image from a corrupted observation, is one of the most fundamental tasks in computer vision and constitutes the key learning part of denoising diffusion probabilistic models~\cite{ho}. As working directly with pixel representations is computationally inefficient, latent space denoising approaches first reduce the images using autoencoders and operate with compressed representations~\cite{rombach}. At the same time, advances in variational quantum computing have led to the increasing popularity of parameterized quantum circuits (PQC) as building blocks of hybrid quantum-classical machine learning~\cite{cerezo,benedetti}.
 
-The specific problem addressed in this work is the removal of Gaussian noise from the latent representation of an image using a model that contains a PQC. Noisy intermediate-scale quantum (NISQ) devices provide few qubits and are sensitive to noise~\cite{preskill}, whereas even the latent map of a $28\times28$ image in our autoencoder holds $64\times7\times7=3{,}136$ values. The representation must therefore be divided and strongly compressed before it can be encoded into a circuit. This compression, the data encoding and the measurement scheme all limit what the quantum layer can express~\cite{havlicek,schuld}, while deeper circuits can be hard to train~\cite{mcclean}.
+The problem tackled in this paper is the denoising of the latent space representation of an image using a model that includes a PQC. NISQ devices have few qubits and are prone to noise~\cite{preskill}, while even the latent representation of a $28 \times 28$ image in our autoencoder comprises $64 \times 7 \times 7 = 3{,}136$ values. It is thus necessary to split and compress the representation strongly in order to encode it into a circuit. The compression, the encoding and the readout procedure are all constraints on what the quantum layer can express~\cite{havlicek,schuld}, and deep circuits can be difficult to train~\cite{mcclean}.
 
-Quantum circuits have already been used in generative and denoising models. Quantum diffusion models have been studied for image data~\cite{kolle,cacioppo} and quantum data~\cite{zhang}, and patch-based designs have enabled image generation with few qubits~\cite{huang}. Showing that a hybrid model works, however, does not reveal which of its parts is responsible for the result. Here, the classical layers contain thousands of times more trainable parameters than the circuit, and a large benchmarking study of quantum classifiers found that conclusions depend strongly on the baselines and that removing quantum properties does not necessarily reduce performance~\cite{bowles}. For patch-based latent denoising, the effects of circuit depth, encoding and readout, and the dependence of the model on its quantum layer, have not been examined closely. This matters because quantum resources are scarce and costly to simulate or access: without strong baselines and ablation tests, an improvement caused by a wider classical network or an extra refinement stage may wrongly be credited to the circuit.
+Quantum circuits have already been applied in generative and denoising models. Quantum diffusion models have been investigated for image data~\cite{kolle,cacioppo} and quantum data~\cite{zhang}, while a patch-based architecture allowed generating images with few qubits~\cite{huang}. Demonstrating the validity of a hybrid model does not give information on which component(s) of the model is (are) responsible for its success. In the case of our denoiser, the classical layers have several thousand times as many parameters as the circuit, and a comprehensive benchmark of quantum classifiers found that the conclusions depend heavily on the baseline models, and eliminating quantum properties did not necessarily deteriorate their performance~\cite{bowles}. The impact of the circuit depth, the encoding and readout, as well as the dependency of the model on its quantum layer for patch-based latent denoising, have not yet been thoroughly investigated. This is important since quantum hardware is both scarce and expensive to simulate, and without careful baseline testing and ablations, an improvement stemming from a bigger classical model or additional processing steps might be erroneously attributed to the quantum circuit.
 
-We therefore present PHQD, a patch-based hybrid quantum--classical framework for latent image denoising on Fashion-MNIST~\cite{fmnist}. A convolutional autoencoder produces the latent map, which is corrupted with Gaussian noise and divided into overlapping patches. A classical network converts each patch into rotation angles, a PQC processes them, and the output is mapped back to patch space; the patches are then recombined and decoded. The objectives of this study are:
+PHQD is thus a hybrid quantum-classical framework for denoising latent representations of images in a Fashion-MNIST~\cite{fmnist} dataset using a patch-based approach. The latent map is extracted using a convolutional autoencoder and then contaminated with Gaussian noise and segmented into patches. These patches are mapped by a classical neural network into rotation angles, processed using a parameterized quantum circuit and then mapped back into patch-space before being aggregated and decoded. The goals of this paper are:
 \begin{enumerate}
-\item To design a modular hybrid pipeline for patch-wise denoising of latent image representations.
-\item To compare the effects of circuit depth, data encoding and measurement strategy across several quantum configurations.
-\item To determine, using classical baselines and ablation tests, how strongly performance depends on the quantum layer.
+\item To develop a modular hybrid pipeline for patch-wise denoising of latent representations of images.
+\item To analyze the impact of the number of layers, the encoding and the measuring strategy in different quantum models.
+\item And to establish, using classical baselines and ablation studies, the dependency of the performance of the algorithm on the quantum layer.
 \end{enumerate}
-
-The main contributions of this paper are:
+The contributions of this paper are:
 \begin{itemize}
-\item An end-to-end implementation combining a convolutional autoencoder, overlapping patch processing, a batched PQC denoiser and a stitching network.
-\item A comparison of four 4-qubit configurations with a 6-qubit model that uses data re-uploading, three-basis measurement and joint refinement.
-\item An evaluation on held-out Fashion-MNIST test images against multilayer perceptron, U-Net and linear regression baselines.
-\item An ablation analysis showing that reliance on the circuit output differs considerably between configurations, together with a stitching-network control indicating that part of the 6-qubit model's advantage may arise from classical refinement.
+\item An end-to-end hybrid architecture involving a convolutional autoencoder, patching, batched PQC denoiser and stitching network.
+\item A comparative analysis of four 4-qubit models with a 6-qubit model using data re-uploading, multi-basis measurements and joint training.
+\item A performance evaluation of the models on unseen Fashion-MNIST test images using MLP, U-Net and Linear Regression baselines.
+\item An ablation analysis showing that the dependence on the circuit output varies greatly between configurations and a stitching-network baseline suggesting that some of the 6-qubit model's performance gain might be attributed to classical refinement.
 \end{itemize}
 
 
 \section{Related Work}\label{sec:related}
-Diffusion models learn to reverse a gradual noising process and give high-quality image synthesis~\cite{ho}. Latent diffusion makes them cheaper by denoising the compact latent space of an autoencoder instead of pixels~\cite{rombach}. Both are fully classical, and we adopt only the idea of denoising a latent representation, with a U-Net~\cite{unet} as a convolutional baseline.
+Diffusion models are learned to perform the reverse of a continuous noising procedure and produce good quality image synthesis~\cite{ho}. Latent Diffusion makes them more efficient through denoising the compressed latent space of an autoencoder instead of pixels~\cite{rombach}. Both approaches are purely classical, and we employ the idea of latent denoising with a convolutional network (U-Net)~\cite{unet} as a baseline.
 
-Several studies place quantum circuits inside diffusion models. K\"olle et al.~\cite{kolle} showed that a dense circuit with about 1,000 parameters beats equal-size classical networks on $8\times8$ MNIST, although a much larger U-Net is still best. Cacioppo et al.~\cite{cacioppo} used circuits as the denoiser and found that working on autoencoder latents gives far better FID than a fully quantum model, but only on small MNIST images and with a mostly qualitative classical comparison. Zhang et al.~\cite{zhang} and Parigi et al.~\cite{parigi} studied quantum states and toy data, and Huang et al.~\cite{huang} generated digit images with a quantum GAN on hardware. These works show that quantum circuits can be trained for generation and denoising, but they use small data, quantum data or a different task. None of them is a patch-based latent image denoiser.
+There are several attempts to embed quantum circuits into diffusion models. Kolle et al.~\cite{kolle} found that a dense circuit with approximately 1,000 parameters outperforms a classically similar architecture on $8\times8$ MNIST, although a more complex U-Net is still superior. Cacioppo et al.~\cite{cacioppo} employ circuits as the denoiser and conclude that the latent denoising of autoencoders provides significantly better FID score than the full quantum model, yet only for $8\times8$ MNIST images and only qualitatively compare to the classical one. Zhang et al.~\cite{zhang}, Parigi et al.~\cite{parigi}, and Huang et al.~\cite{huang} investigate quantum states and toy data, digit images with quantum GAN on hardware. All these works demonstrate that quantum circuits can be learned for denoising and generating but they involve small data, quantum data, or a different problem. None of these works implements a patch-wise latent image denoiser.
 
-Other studies deal with circuit design. Feature-map encodings~\cite{havlicek} and data re-uploading~\cite{salinas,schuld} increase what a circuit can represent, and we use both ideas. Deep random circuits can have vanishing gradients~\cite{mcclean}, so we keep our circuits shallow. Bowles et al.~\cite{bowles} found that simple classical models often beat quantum ones and that removing entanglement often does not hurt, which is why we add strong classical baselines and remove the circuit output in an ablation.
+Also, there are several papers on circuit design. Encodings with feature map~\cite{havlicek} and data re-uploading~\cite{schuld,salinas} increase the representational power of a circuit, and we employ both ideas. Deep random circuits may suffer from vanishing gradients~\cite{mcclean}, and we keep them shallow. Bowles et al.~\cite{bowles} showed that the simplest classical models often surpass the quantum ones and that the lack of entanglement in circuits usually does not harm, and we add a strong classical baseline and an ablation of the circuit output as a result.
 
-In short, earlier work shows that quantum denoisers are possible, but it does not tell which part of a hybrid model gives the gain. PHQD fills this gap by comparing several circuit designs with classical baselines on patch-wise latent denoising and by measuring the effect of removing the circuit. Table~\ref{tab:related} summarises the closest studies.
-
+To sum up, existing literature demonstrates the ability of quantum denoisers but cannot provide insight into the role of each component of the hybrid model. PHQD fills this gap by comparing several designs of circuits against classical baselines on patch-wise latent denoising and measuring the contribution of the circuit itself. Table~\ref{tab:related} contains a summary of the most relevant works.
 \begin{table}[t]
-\caption{Summary of closely related studies.}\label{tab:related}
+
+\caption{Summary of closely related works.}\label{tab:related}
+
 \centering\scriptsize
+
 \renewcommand{\arraystretch}{1.2}
+
 \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.25\textwidth}>{\raggedright\arraybackslash}p{0.45\textwidth}@{}}
+
 \toprule
-Study & Method & Limitation for our problem\\
+
+Work & Approach & Limitation for our problem\\
+
 \midrule
-Rombach et al.~\cite{rombach} & Classical latent diffusion & No quantum component\\
-K\"olle et al.~\cite{kolle} & Circuits in diffusion & Small MNIST; larger U-Net still best\\
-Cacioppo et al.~\cite{cacioppo} & Circuit denoiser, latent variant & Small scale; limited classical comparison\\
-Zhang et al.~\cite{zhang} & Step-wise quantum diffusion & Quantum data; few qubits\\
-Huang et al.~\cite{huang} & Quantum GAN on hardware & Simple benchmark; not a denoiser\\
-Bowles et al.~\cite{bowles} & Large benchmarking study & Classification only\\
+
+Rombach et al.~\cite{rombach} & Latent diffusion model & Absence of quantum part\\
+
+K\"olle et al.~\cite{kolle} & Diffusion via circuits & Small MNIST; large U-Net still best\\
+
+Cacioppo et al.~\cite{cacioppo} & Circuit denoiser with latent model & Small scale; lack of classical comparation\\
+
+Zhang et al.~\cite{zhang} & Step-wise quantum diffusion & Quantum data; small number of qubits\\
+
+Huang et al.~\cite{huang} & Quantum GAN on quantum hardware & Benchmark is simple; not a denoiser\\
+
+Bowles et al.~\cite{bowles} & Large benchmarking study & Only classification task\\
+
 \bottomrule
+
 \end{tabular}
+
 \end{table}
+
 \section{Preliminaries}\label{sec:prelim}
-This section gives the basic ideas behind PHQD.
 
-A convolutional autoencoder compresses an image into a small latent map and rebuilds it from that map~\cite{rombach}. Ours maps a $28\times28$ image to a latent map $z$ of size $64\times7\times7$. We add Gaussian noise, $\tilde z=z+\sigma\epsilon$ with $\sigma=0.3$, as in diffusion models~\cite{ho}, and train a denoiser to recover $z$ by minimising the mean squared error (MSE). Because the latent map has 3,136 values, it is split into $2\times2$ patches with stride one, which gives 36 overlapping patches of 256 values. Each patch is denoised separately, and overlapping values are averaged when the map is put back together.
+In this section, we provide preliminary notions about PHQD.
 
-A qubit is a two-level quantum system, and quantum gates change its state. A rotation gate $R_Y(\theta)$ turns a number $\theta$ into a state change, and a CNOT gate links two qubits through entanglement. Measuring a qubit gives an expectation value between $-1$ and $1$. A parameterized quantum circuit (PQC) encodes input data as gate angles, applies layers of trainable gates and returns such expectation values~\cite{cerezo,benedetti}. Its weights are trained by gradient descent like network weights. We simulate all circuits on a classical computer, so hardware noise~\cite{preskill} is not included, and we keep the circuits shallow because deep ones can be hard to train~\cite{mcclean}.
+Convolutional autoencoders encode images in latent maps and reconstruct images from latent maps \cite{rombach}. Our autoencoder encodes $28\times28$ image into latent map $z$ of size $64\times7\times7$. We add Gaussian noise in such a way that $\tilde z = z + \sigma\epsilon$, $\sigma=0.3$ as in diffusion models \cite{ho} and train denoiser to recover $z$ from noised latent map using MSE loss. Since there are 3,136 numbers in latent map, we divide latent map into overlapping $2\times2$ patches with stride equal one to obtain 36 patches consisting of 256 values each. Each patch is independently denoised and overlap values are averaged during reassembling of latent map.
 
-We compare three ways to feed data into a circuit. Angle encoding sets one rotation angle per feature. The IQP-style encoding~\cite{havlicek} adds two-qubit interactions between features. Data re-uploading~\cite{salinas} repeats the encoding in every layer, which lets the model represent more complex functions~\cite{schuld}. We can also measure $X$, $Y$ and $Z$ on each qubit instead of $Z$ only, which triples the number of outputs.
+Quantum qubit is a two-level quantum system and quantum gates alter its state. Rotation gate $R_Y(\theta)$ translates number $\theta$ into alteration of qubit's state and CNOT gate creates entanglement between two qubits. Measurement of qubit produces an expectation value between $-1$ and $1$. Parameterized quantum circuit (PQC) encodes input data as gate angles, applies layers of trainable gates and returns expectation values~\cite{cerezo,benedetti}. Weights of PQC are trained via gradient descent similar to network weights. We perform simulation of all circuits on classical computer, and therefore hardware noise is not included \cite{preskill}. We keep circuits shallow because training deep circuits might be challenging \cite{mcclean}.
 
-In our hybrid denoiser, a classical network turns each patch into $n$ angles, the PQC processes them, and a second classical network, with a linear shortcut from the input, rebuilds the patch. A small stitching network can then refine the rebuilt latent map. As baselines we use a multilayer perceptron (MLP) on patches and a U-Net~\cite{unet} on the full latent map, which show how far a purely classical model can go.
+We discuss three methods for input preparation. With angle encoding, each feature is mapped to one rotation angle. IQP encoding~\cite{havlicek} introduces two-qubit gates between features. Data re-uploading~\cite{salinas} applies the same encoding scheme to each layer in the circuit, enabling the circuit to implement richer functions~\cite{schuld}. Instead of measuring $Z$ on every qubit, we may also measure $X$, $Y$ and $Z$ on each qubit, multiplying the output size by three.
 
-We measure quality with MSE, the peak signal-to-noise ratio (PSNR) and the structural similarity index (SSIM), and with the Fr\'echet Inception Distance (FID), which compares the feature statistics of real and reconstructed images. Lower MSE and FID and higher PSNR and SSIM are better.
+The hybrid denoiser consists of the classical network that encodes patches into $n$ rotation angles for the PQC, followed by another classical network that decodes the output of the PQC to patches with the linear shortcut from the inputs. To evaluate how good our model can be without the quantum network, we consider MLP acting on patches and U-Net~\cite{unet} on the whole latent map.
+
+We quantify the reconstruction quality by mean squared error (MSE), peak signal-to-noise ratio (PSNR), structural similarity index (SSIM) and Fr\'echet Inception Distance (FID), which evaluates how similar are the statistics of real and reconstructed images in terms of the activations of deep convolutional networks~\cite{fid}.
 
 \section{Proposed PHQD Framework}\label{sec:method}
 
 \subsection{Overview}
-PHQD removes Gaussian noise from the latent representation of an image, one small patch at a time, so that each patch fits a few-qubit circuit. Figure~\ref{fig:architecture} shows the workflow. A convolutional autoencoder compresses a Fashion-MNIST image into a latent map, Gaussian noise is added, and the noisy map is cut into overlapping patches. A hybrid quantum--classical model denoises each patch, the patches are averaged back into a latent map, an optional stitching network refines it, and the decoder produces the image.
+PHQD cleans up the latent space representation of an image by removing the Gaussian noise from it patch by patch, where each patch fits into a few-qubit circuit. Figure~\ref{fig:architecture} illustrates the procedure. An image of Fashion-MNIST~\cite{fmnist} is compressed into its latent map by using a convolutional autoencoder, where Gaussian noise is added and divided into overlapping patches.
 
 \begin{figure*}[t]
 \centering
@@ -103,29 +119,29 @@ PHQD removes Gaussian noise from the latent representation of an image, one smal
 \end{figure*}
 
 \subsection{Data and Preprocessing}
-We use Fashion-MNIST~\cite{fmnist} with 60{,}000 training and 10{,}000 test grayscale images of $28\times28$ pixels. Pixels are normalized with mean 0.5 and standard deviation 0.5, so they lie in $[-1,1]$. The encoder of the trained, frozen autoencoder maps each image to a latent map $z\in\mathbb{R}^{64\times7\times7}$, which is corrupted as
+We work with Fashion-MNIST dataset~\cite{fmnist} containing 60{,}000 training and 10{,}000 testing images of size $28\times28$. We normalize pixels using mean 0.5 and standard deviation 0.5 such that each pixel is in $[-1,1]$. The encoder of the trained frozen autoencoder represents each image as a latent map$z\in\mathbb{R}^{64\times7\times7}$, which is corrupted as
 \begin{equation}
     \tilde z = z+\sigma\epsilon,\qquad \epsilon\sim\mathcal{N}(0,I),\quad \sigma=0.3.
 \end{equation}
-A $2\times2$ window with stride one over the $7\times7$ grid gives 36 overlapping patches per image, each flattened to $64\times2\times2=256$ values.
+A $2\times2$ window with stride one over the $7\times7$ grid yields 36 overlapping patches per image, each containing $64\times2\times2=256$ numbers.
 
 \subsection{Convolutional Autoencoder}
-The encoder has two strided convolutions ($1\rightarrow32\rightarrow64$ channels, $4\times4$ kernel, stride 2, padding 1), each followed by batch normalization and LeakyReLU, and maps an image to a $64\times7\times7$ latent map. The decoder mirrors it with two transposed convolutions and a Tanh output. It is trained with MSE loss and Adam (learning rate $10^{-3}$, cosine annealing) for 20 epochs with batch size 128.
+The convolutional neural network encoder consists of two strided convolutions with channel dimensions ($1\rightarrow32\rightarrow64$), a $4\times4$ filter, stride of 2 and padding of 1 each of which is followed by batch normalization and LeakyReLU activation functions. The result is a mapping from an image to a latent map with the size of $64\times7\times7$. The CNN decoder is identical but the transposed convolution and Tanh output activation.
 
 \subsection{EPQD Denoiser}
-For each patch $p$, a classical pre-projection ($256\rightarrow128\rightarrow n$) with a Tanh output gives $n$ values that are mapped to rotation angles in $[0,\pi]$:
+For each patch $p$, a classical pre-projection ($256\rightarrow128\rightarrow n$) with a Tanh activation yields $n$ outputs that are transformed into angles of rotation in $[0,\pi]$:
 \begin{equation}
     a(p)=\frac{\pi}{2}\left(g_{\mathrm{pre}}(p)+1\right).
 \end{equation}
-The circuit applies $R_Y(a_i)$ on each of $n$ qubits. Each of $L$ variational layers then applies a ring of CNOT gates followed by a trainable \texttt{Rot} gate on every qubit, and the circuit returns the Pauli-$Z$ expectations
+The circuit performs $R_Y(a_i)$ for each of the $n$ qubits. The circuit performs $L$ variational layers in which a ring of CNOTs is applied along with a trainable \texttt{Rot} layer for all qubits, and the circuit outputs the expectation values for Pauli-Z operators.
 \begin{equation}
     q(p)=\left(\langle Z_0\rangle,\ldots,\langle Z_{n-1}\rangle\right).
 \end{equation}
-A classical post-projection ($n\rightarrow128\rightarrow256\rightarrow256$) and a learned linear residual path from the input give the denoised patch:
+Finally, a classical post-projection ($n\rightarrow128\rightarrow256\rightarrow256$) and a linear residual pathway from the inputs yield the denoised patch:
 \begin{equation}
     \hat p=g_{\mathrm{post}}(q(p))+W_rp+b_r.
 \end{equation}
-The circuit is simulated with PennyLane on \texttt{default.qubit} using backpropagation. The IQP variant (EPQD-IQP) replaces the first step with Hadamard gates, data-dependent $R_Z$ rotations and Ising-$ZZ$ interactions. Table~\ref{tab:configs} lists the four 4-qubit configurations.
+The circuit is run on PennyLane with \texttt{default.qubit} backend with gradient descent optimization. The IQP variant (EPQD-IQP) uses Hadamard gates, data-dependent $R_Z$ gates and Ising-$ZZ$ interactions for the first step. The configurations of the four 4-qubit circuits are provided in Table~\ref{tab:configs}.
 
 \begin{table}[t]
 \centering
@@ -144,11 +160,11 @@ EPQD-IQP & 4 & 2 & IQP-style + ring + Rot\\
 \end{table}
 
 \subsection{EPQD-6Q-V2}
-EPQD-6Q-V2 uses six qubits and three layers, re-uploads the input in every layer, and reads out $X$, $Y$ and $Z$ on each qubit, which gives 18 features for the post-projection:
+EPQD-6Q-V2 contains six qubits, three layers, inputs are re-uploaded at every layer, and outputs $X$, $Y$, and $Z$ states from every qubit, resulting in 18 features after projection:
 \begin{equation}
     q_{\mathrm{XYZ}}\in\mathbb{R}^{18}.
 \end{equation}
-It is trained jointly with the stitching network using the loss
+This module is learned simultaneously with the stitching network according to the loss:
 \begin{equation}
     \mathcal{L}_{\mathrm{V2}}=
     \mathcal{L}_{\mathrm{latent\text{-}MSE}}
@@ -157,28 +173,28 @@ It is trained jointly with the stitching network using the loss
 \end{equation}
 
 \subsection{Stitching Network and Fold-Back}
-Denoised patches are placed back at their grid positions, and overlapping estimates are averaged:
+The denoised patches are placed at the corresponding positions in the grid, and the estimates from overlapping patches are averaged:
 \begin{equation}
     \hat z(c,h,w)=
     \frac{1}{|\mathcal{I}(h,w)|}\sum_{p\in\mathcal{I}(h,w)}\hat p(c,h-h_p,w-w_p),
 \end{equation}
-where $\mathcal{I}(h,w)$ is the set of patches covering position $(h,w)$. The optional StitchingCNN is a classical network (a $1\times1$ stem, three residual blocks with two $3\times3$ convolutions each, and a $1\times1$ Tanh head with a skip connection) that refines this map. It is first trained alone to remove noise with standard deviation 0.15 from latent maps, for 15 epochs with Adam at $10^{-3}$. The decoder then turns the latent map into the denoised image.
+where $\mathcal{I}(h,w)$ denotes the patches that cover position $(h,w)$. The additional network, called StitchingCNN, is a classical network ($1\times1$ stem, three residual blocks with two $3\times3$ convolutions per block, and a $1\times1$ Tanh head with a skip connection). The stitching network is first learned individually for removing the noise with standard deviation 0.15 from latent maps for 15 epochs using Adam with learning rate $10^{-3}$. Afterward, the decoder generates the denoised image from latent map.
 
 \subsection{Training}
-The standard EPQD models are trained in two stages with MSE loss, Adam, cosine annealing and batch size 128. In the warm-up, the quantum weights are frozen and a linear bypass replaces the circuit, so that the classical layers train for 10 epochs at learning rate $10^{-3}$. The bypass is then removed and the whole model is fine-tuned for 8 epochs at $3\times10^{-3}$ on at most 8{,}000 patches. EPQD-6Q-V2 uses three phases of 15, 8 and 6 epochs with learning rates $10^{-3}$, $2\times10^{-3}$ and $5\times10^{-4}$, the last one jointly with the stitching network.
+In particular, standard EPQD architectures follow the training process in two stages based on MSE criterion, Adam optimizer, cosine annealing schedule, and batch size 128. In the warm-up stage, quantum parameters are frozen, and a linear bypass substitutes for the circuit to enable training classical layers for 10 epochs at $10^{-3}$ learning rate. After that, bypass is removed, and training of the whole model is conducted in 8 epochs with the learning rate $3\times10^{-3}$ on no more than 8{,}000 patches. In the case of EPQD-6Q-V2, training occurs in three stages with 15, 8, and 6 epochs correspondingly at $10^{-3}$, $2\times10^{-3}$, and $5\times10^{-4}$ learning rates.
 
 \subsection{Baselines and Evaluation}
-The MLP baseline denoises flattened 256-value patches ($256\rightarrow512\rightarrow512\rightarrow256\rightarrow256$ with LayerNorm, GELU, dropout 0.1 and a residual connection). The U-Net baseline denoises the full $64\times7\times7$ latent map with two encoder blocks (64 and 128 channels), a 256-channel bottleneck and a decoder with skip connections. Both are trained for 20 epochs with MSE loss, Adam at $10^{-3}$ and batch size 128. All denoisers receive the same noisy latent maps with $\sigma=0.3$, and the decoded clean and noisy latent maps serve as upper and lower references.
+Both the MLP baseline and U-Net baseline denoise patches; the former denoises flat $256$-value patches ($256\rightarrow512\rightarrow512\rightarrow256\rightarrow256$ with LayerNorm, GELU, dropout $0.1$ and a residual connection), while the latter denoises the whole latent map ($64\times7\times7$) using two encoder blocks (channels 64 and 128), a bottleneck of channels 256 and a decoder with skip connections. Both are trained for 20 epochs using MSE loss with Adam at $10^{-3}$ and batch size 128. All denoisers work on the same noisy latent maps with $\sigma=0.3$, and decoded clean and noisy latent maps are used as the upper and lower references.
 
-We report MSE, PSNR $=10\log_{10}(1/\mathrm{MSE})$ and SSIM between the decoded and original images mapped to $[0,1]$ on test images, and the Fr\'echet Inception Distance (FID) from Inception-V3 features of 1{,}000 test images. Lower MSE and FID and higher PSNR and SSIM are better.
+We report MSE, PSNR $=10\log_{10}(1/\mathrm{MSE})$ and SSIM between decoded and original images mapped to $[0,1]$ for test images, and Fr\'echet Inception Distance (FID) from Inception-V3 features of 1{,}000 test images. Lower MSE and FID and higher PSNR and SSIM are preferred.
 
 \section{Experimental Setup}\label{sec:setup}
 
 \subsection{Data and Noise}
-All experiments use Fashion-MNIST~\cite{fmnist}, with 60{,}000 training and 10{,}000 test grayscale $28\times28$ images, loaded through \texttt{torchvision}. Pixels are normalized with mean 0.5 and standard deviation 0.5. No validation split is held out, and the test split is used for monitoring and final evaluation. The autoencoder is trained on the full training split. To keep the circuit simulation tractable, the denoisers use only part of the data: the EPQD models use 30 training batches and 8 test batches of latent patches, with at most 8{,}000 patches for quantum fine-tuning, and the MLP and U-Net use 50 training and 10 test batches. Noise is added to latent features, not to pixels, with $\tilde p=p+\epsilon$ and $\epsilon\sim\mathcal{N}(0,0.3^2I)$. Only the standalone stitching network is trained with a smaller noise level of 0.15.
+All experiments are performed using Fashion-MNIST~\cite{fmnist}; it contains 60{,}000 training images and 10{,}000 test images that have size $28\times28$ and are greyscale. Images are loaded using \texttt{torchvision}. Pixel values are normalized by subtracting 0.5 and dividing by 0.5. No validation split is kept aside, and only the test split is used for monitoring and testing. Training is done on the entire training split for the autoencoder. To make the circuit simulation manageable, we only work with a subset of data; EPQD models train on 30 training and 8 test batches of latent patches with no more than 8{,}000 patches for quantum fine-tuning, while MLP and U-Net models work with 50 training and 10 test batches. Noise is applied to latent features not pixel values ($\tilde p=p+\epsilon$; $\epsilon\sim\mathcal{N}(0,0.3^2I)$). Only the standalone stitching network uses noise level of 0.15.
 
 \subsection{Environment and Configuration}
-The models are written in PyTorch (2.1 or later), and the circuits in PennyLane (0.40 or later) run on the classical \texttt{default.qubit} simulator, so no quantum hardware or hardware noise is involved. Training uses a GPU when available and otherwise the CPU, and the FID evaluation runs on the CPU. The experiments were run on [hardware description]. All models use Adam with cosine annealing, and Table~\ref{tab:hyper} lists their epochs, learning rates and batch sizes. Each model is trained once with no repetitions, and a fixed seed of 42 is used for the FID evaluation and the V2 benchmark noise. The small differences between the 4-qubit models should therefore not be read as statistically established.
+Models were created using PyTorch (2.1 and above), while the circuits in PennyLane (0.40 and above) are simulated using the classical \texttt{default.qubit} device; hence, there was neither any need for a quantum device nor any hardware noise in this experiment. A GPU will be used during training if available, otherwise, the CPU is used, while the FID is evaluated on the CPU. These experiments were conducted on [hardware details]. Models used ADAM optimizer with cosine annealing, and Table~\ref{tab:hyper} shows the number of epochs, learning rate and batch size of each of the models. Each model was trained only once without any repetition, with a constant seed value of 42 being used for FID and V2 benchmark noise.
 
 \begin{table}[t]
 \centering
@@ -198,19 +214,19 @@ EPQD-6Q-V2 (3 phases) & 15, 8, 6 & $10^{-3}$, $2\times10^{-3}$, $5\times10^{-4}$
 \end{table}
 
 \subsection{Baselines and Metrics}
-The four 4-qubit EPQD models and EPQD-6Q-V2 are compared with the patch-wise MLP and the U-Net. All of them receive the same noisy latent maps from the same frozen autoencoder and use MSE as the training loss. The decoded clean latent map is the best possible result, and the decoded noisy latent map is the lower reference.
+EPQD-S, EPQD-M, EPQD-L, EPQD-IQP and EPQD-6Q-V2 are benchmarked against the patch-wise MLP and U-Net. They all take the same noisy latent maps from the same fixed autoencoder and trained via MSE. Decoding the clean latent map is the perfect solution, while decoding the noisy one provides the lower bound for comparison.
 
-Images are decoded and mapped to $[0,1]$ before evaluation. We report the mean squared error, $\mathrm{MSE}=\frac{1}{N}\sum_i(x_i-\hat x_i)^2$, and the peak signal-to-noise ratio, $\mathrm{PSNR}=10\log_{10}(1/\mathrm{MSE})$. We also report the structural similarity index (SSIM), which compares local luminance, contrast and structure. The Fr\'echet Inception Distance (FID) compares the Inception-V3 feature distributions of real and reconstructed images,
+Images are first decoded and then normalized into the $[0,1]$ range before evaluation. As metrics we report the mean squared error (MSE), $\mathrm{MSE}=\frac{1}{N}\sum_i(x_i-\hat x_i)^2$ and the peak signal-to-noise ratio (PSNR), $\mathrm{PSNR}=10\log_{10}(1/\mathrm{MSE})$. We additionally measure the structural similarity index (SSIM), which evaluates local luminance, contrast and structure. The Fr\'echet Inception Distance (FID) measures the difference between the Inception-V3 feature distribution of real and reconstructed images,
 \begin{equation}
     \operatorname{FID}=\|\mu_r-\mu_g\|_2^2+
     \operatorname{Tr}\!\left(\Sigma_r+\Sigma_g-2(\Sigma_r\Sigma_g)^{1/2}\right),
 \end{equation}
-and is computed on 1{,}000 test images. The V2 benchmark uses 64 test images and also reports RMSE, mean absolute error and cosine similarity. Lower MSE and FID and higher PSNR and SSIM indicate better results.
+and is calculated using 1{,}000 test images. V2 uses 64 test images and also gives the RMSE, mean absolute error and cosine similarity. Low values of MSE and FID and high PSNR and SSIM show good performance.
 
 \section{Results and Discussion}\label{sec:results}
 
 \subsection{Quantitative Results}
-Table~\ref{tab:results} compares all models on 32 test images after decoding, with latent noise $\sigma=0.3$. The noisy input reaches an MSE of 0.00416, and the clean autoencoder output (0.00026) is the best any latent denoiser can reach. All denoisers improve on the noisy input. The MLP is the best denoiser on MSE, PSNR and SSIM. The four EPQD models are second and are close to each other, and EPQD-L is the best of them. The U-Net has the highest MSE of the denoisers, but it has the best FID, followed by the MLP. The EPQD models reduce the FID from 89.7 to about 70, which is worse than both classical baselines.
+Table~\ref{tab:results} compares all models on 32 test images after decoding, with latent noise $\sigma=0.3$. The noisy input has an MSE of 0.00416, and the clean autoencoder output (0.00026) is the best any latent denoiser can reach. All denoisers improve on the noisy input. The MLP is the best denoiser on MSE, PSNR and SSIM. The four 4-qubit EPQD models come second and are very close to each other, with EPQD-L the best of them. The U-Net has the highest MSE of the denoisers but the best FID, followed by the MLP. The EPQD models reduce the FID from 89.7 to about 70, which is worse than both classical baselines.
 
 \begin{table}[t]
 \centering
@@ -235,7 +251,7 @@ EPQD-6Q-V2 & -- & -- & -- & --\\
 \end{table}
 
 
-At patch level, the noisy input has an MSE of 0.0915. The EPQD models reduce it to 0.0313 (S), 0.0312 (M), 0.0308 (L) and 0.0314 (IQP), whereas the MLP reaches 0.0257. Patch-level and image-level values are measured in different spaces and should not be compared directly.
+For noisy patches, the MSE is 0.0915 for the noisy input. The EPQD models achieve 0.0313 (S), 0.0312 (M), 0.0308 (L) and 0.0314 (IQP), while MLP achieves 0.0257. The patch-level and image-level MSEs have different units and can’t be compared directly.
 
 
 \begin{figure*}[t]
@@ -245,17 +261,17 @@ At patch level, the noisy input has an MSE of 0.0915. The EPQD models reduce it 
 \label{fig:qualitative}
 \end{figure*}
 \subsection{Discussion}
-Deeper circuits help only slightly: going from one to three layers lowers the image MSE from 0.00300 to 0.00294. The IQP-style encoding is not better than the basic ring circuit with the same depth (0.00301 against 0.00298). Each model was trained once, so these small gaps cannot be called significant. The main result is that the best classical baseline, the MLP, beats every 4-qubit hybrid model, which agrees with the finding of Bowles et al.~\cite{bowles} that strong classical models are hard to beat. This is also why classical baselines and ablations are needed before crediting the circuit. EPQD-6Q-V2 changes several things at once (qubit count, repeated encoding, three measurement bases, wider projections, joint stitching fine-tuning and an SSIM loss), so any gain over the 4-qubit models cannot be assigned to the qubit count alone.
+Additional depth helps just a little bit – going from one to three layers of the classical circuit reduces image-level MSE from 0.00300 to 0.00294. Similarly, IQP-like circuit is not better than the ring circuit of the same depth (0.00301 vs 0.00298). Each model is trained only once, so the difference can’t be considered statistically significant. However, the important conclusion here is that the best classical baseline (MLP) outperforms all hybrid 4-qubit models, as predicted by Bowles et al.~\cite{bowles}. For that reason, it is essential to establish classical baselines and perform ablations before concluding anything about the performance of quantum circuit. Since EPQD-6Q-V2 differs from the 4-qubit models in several ways (number of qubits, repeated encoding, three measurement bases, wider projections, joint stitching fine-tuning and SSIM loss), we can't attribute its better performance to the number of qubits.
 
 \subsection{Computational Cost}
-All circuits are simulated on the classical \texttt{default.qubit} simulator with batched evaluation and backpropagation, which avoids one circuit call per patch. No physical quantum hardware was used. The wall-clock times and memory use are [fill in from your logs].
+All circuits are evaluated on the classical \texttt{default.qubit} simulator using batched evaluation and backpropagation, thus not one circuit call per patch is made. No physical quantum hardware has been used. Wall clock times and memory usage are [fill in from your logs].
 
 \section{Limitations}\label{sec:limitations}
-This study has several limitations. All circuits are run on a classical simulator, so the results do not show how the models would perform on a noisy quantum processor. To keep the simulation fast, the denoisers are trained on part of the data, and the quantum fine-tuning uses at most 8{,}000 patches. The image-level metrics come from small test batches (32 images for the main comparison and 64 for the V2 benchmark), and the FID uses 1{,}000 images. Each model was trained once at a single noise level on one dataset, so the small differences between the 4-qubit models are not statistically established. The classical layers have far more parameters than the circuit, and we did not include a parameter-matched classical replacement, so the gain cannot be credited to the circuit alone. EPQD-6Q-V2 also changes several design choices at once, so its result cannot be attributed to the qubit count. Finally, the autoencoder limits the final image quality, since no denoiser can do better than the decoded clean latent map. Repeating the experiments with several random seeds, noise levels and datasets would give stronger evidence.
+This paper has a number of limitations. All computations are performed in the framework of a classical simulator, therefore, the reported performance does not demonstrate the actual behavior of the models on a noisy quantum device. In order to keep the simulation speed high, denoisers were trained on only part of the dataset, and quantum fine-tuning was limited to 8{,}000 patches. Image-level metrics were calculated for the small test batches of images (32 images for the main comparison and 64 images for V2 benchmark). FID is based on 1{,}000 images. Models were trained once for each noise level and one dataset. Thus, insignificant difference between 4-qubit models could not be statistically validated. Classical layers contain much more parameters than the circuit. No parameter-matched classical architecture was considered, therefore, the advantage of the circuit could not be established. In addition, EPQD-6Q-V2 involves multiple architectural changes, and therefore the improvement cannot be attributed to the qubit amount only. Finally, autoencoder architecture imposes a limit on the final image quality, as no denoiser can outperform the clean latent map decoding.
 
 \section{Conclusion and Future Work}
-This work describes PHQD, a modular patch-based hybrid quantum--classical latent denoising pipeline for Fashion-MNIST. The system uses a convolutional autoencoder to obtain compact latent maps, overlapping patch extraction to create 256-dimensional patch vectors, and EPQD models to estimate clean latent patches. The implementation includes four standard four-qubit circuit configurations and a separate six-qubit V2 system with data re-uploading, Pauli-$X/Y/Z$ readout, and joint refinement with StitchingCNN. Classical MLP and U-Net models provide reference baselines. The final conclusion must state which model performed best on the measured benchmark and quantify the difference using the exact experimental outputs. Future work includes larger evaluation batches, repeated-seed testing, additional datasets and noise levels, hardware-aware simulation, and deployment on quantum devices.
-\begin{thebibliography}{17}
+This paper presents PHQD, a patch-based modular hybrid quantum-classical denoising pipeline for Fashion-MNIST using latent representation. The pipeline makes use of a convolutional autoencoder to derive low-dimensional latent map representation, overlapping patch extraction to generate 256-dimensional patch vectors, and EPQD models to infer clean latent patches. The model consists of four classical four qubit circuits and a six-qubit circuit V2 with re-uploaded data, Pauli $X$, $Y$, $Z$ measurements, and refinement using StitchingCNN. Classical MLP and U-Net models are used as baselines. The last conclusion should specify which model did better in the benchmark experiment in terms of numbers derived from experiments.
+\begin{thebibliography}{18}
 \bibitem{ho}
 J. Ho, A. Jain, and P. Abbeel,
 Denoising diffusion probabilistic models.
@@ -340,5 +356,10 @@ arXiv:2308.12013 (2023).
 A. P\'erez-Salinas, A. Cervera-Lierta, E. Gil-Fuster, and J. I. Latorre,
 Data re-uploading for a universal quantum classifier.
 Quantum 4, 226 (2020).
+
+\bibitem{fid}
+M. Heusel, H. Ramsauer, T. Unterthiner, B. Nessler, and S. Hochreiter,
+GANs trained by a two time-scale update rule converge to a local Nash equilibrium.
+In: Advances in Neural Information Processing Systems 30, 6626--6637 (2017).
 \end{thebibliography}
 \end{document}
