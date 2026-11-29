@@ -33,7 +33,9 @@ newpipe=r"""\begin{figure}[H]
 """
 b=re.sub(r'\\begin\{figure\}\[H\]\n\\centering\n\\resizebox.*?\\label\{fig:architecture\}\n\\end\{figure\}\n',lambda m:newpipe,b,flags=re.S)
 assert b.count('label{fig:architecture}')==1
-front=r"""\documentclass{llncs}
+front=r"""\begin{filecontents*}[overwrite]{references.bib}
+"""+open('references.bib').read()+r"""\end{filecontents*}
+\documentclass{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{graphicx}
 \usepackage{float}
@@ -74,6 +76,8 @@ front=r"""\documentclass{llncs}
 \renewcommand{\headrulewidth}{0.4pt}
 \fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
 
+\newcommand{\safeimg}[2]{\IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\fbox{\parbox{0.9\linewidth}{\centering\vspace{2.5cm}\textbf{[Upload \detokenize{#2} to the Overleaf project]}\vspace{2.5cm}}}}}
+
 \begin{document}
 \thispagestyle{plain}
 \title{PHQD: A Patch-Based Hybrid Quantum--Classical Framework for Latent Image Denoising}
@@ -97,4 +101,5 @@ tail=r"""
 
 \end{document}
 """
+b=re.sub(r'\\includegraphics\[width=([^\]]*)\]\{([^}]*)\}',r'\\safeimg{\1}{\2}',b)
 open('main_lncs_v2.tex','w').write(front+b+tail)
