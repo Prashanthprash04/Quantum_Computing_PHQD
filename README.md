@@ -135,3 +135,17 @@ Fashion-MNIST Image (1×28×28)
          │
     High-Quality Reconstructed Image (1×28×28)
 ```
+
+---
+
+## Circuit-Removal Ablation
+
+```bash
+python ablation_circuit.py                 # 256 test images, 5 noise seeds
+python ablation_circuit.py --n-images 64 --seeds 0 1 2
+```
+
+Replaces the circuit output of every trained EPQD model by zeros, its mean, a shuffled
+copy, or removes the post-projection branch, and reports image PSNR for each case
+(`outputs/summary/ablation_circuit.json`, `outputs/summary/ablation_table.tex`).
+Large drops mean the model uses its circuit; no change means the classical residual path does the work.
