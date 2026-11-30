@@ -1,0 +1,185 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{ho}
+\citation{dncnn}
+\citation{rombach}
+\citation{cerezo,benedetti}
+\@writefile{toc}{\contentsline {title}{Patch-Based Hybrid Quantum--Classical Latent Image Denoising}{1}{chapter.1}\protected@file@percent }
+\@writefile{toc}{\authcount {5}}
+\@writefile{toc}{\contentsline {author}{B. Suhas \and C. Vinay Raj \and Guru Prasad \and Hosalli Prashanth \and Srinath Devale}{1}{chapter.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1.1}{}}
+\citation{preskill}
+\citation{havlicek,schuld}
+\citation{mcclean}
+\citation{kolle,cacioppo,zhang,huang}
+\citation{bowles}
+\citation{fmnist}
+\citation{dncnn}
+\citation{ho}
+\citation{rombach}
+\citation{unet}
+\citation{kolle}
+\citation{cacioppo}
+\citation{zhang}
+\citation{parigi}
+\citation{lloyd}
+\citation{huang}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Related Work}{3}{section.1.2}\protected@file@percent }
+\newlabel{sec:related}{{2}{3}{Related Work}{section.1.2}{}}
+\citation{romero}
+\citation{cong}
+\citation{henderson}
+\citation{mari}
+\citation{rombach}
+\citation{kolle}
+\citation{cacioppo}
+\citation{zhang}
+\citation{henderson}
+\citation{mari}
+\citation{bowles}
+\citation{havlicek}
+\citation{schuld,salinas}
+\citation{sim}
+\citation{du}
+\citation{mcclean}
+\citation{cerezo2}
+\citation{wang2}
+\citation{kandala}
+\citation{bowles}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Summary of closely related studies.}}{4}{table.1.1}\protected@file@percent }
+\newlabel{tab:related}{{1}{4}{Summary of closely related studies}{table.1.1}{}}
+\citation{rombach}
+\citation{ho}
+\citation{cerezo,benedetti}
+\citation{schuld2}
+\citation{mcclean}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Preliminaries}{5}{section.1.3}\protected@file@percent }
+\newlabel{sec:prelim}{{3}{5}{Preliminaries}{section.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Latent Denoising}{5}{subsection.1.3.1}\protected@file@percent }
+\newlabel{subsec:latent}{{3.1}{5}{Latent Denoising}{subsection.1.3.1}{}}
+\newlabel{eq:noise}{{1}{5}{Latent Denoising}{equation.1.3.1}{}}
+\newlabel{eq:loss}{{2}{5}{Latent Denoising}{equation.1.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Parameterized Quantum Circuits}{5}{subsection.1.3.2}\protected@file@percent }
+\newlabel{subsec:pqc}{{3.2}{5}{Parameterized Quantum Circuits}{subsection.1.3.2}{}}
+\newlabel{eq:ansatz}{{3}{5}{Parameterized Quantum Circuits}{equation.1.3.3}{}}
+\citation{havlicek}
+\citation{schuld,salinas}
+\citation{wang}
+\citation{fid}
+\newlabel{eq:pqc}{{4}{6}{Parameterized Quantum Circuits}{equation.1.3.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Evaluation Metrics}{6}{subsection.1.3.3}\protected@file@percent }
+\newlabel{subsec:metrics}{{3.3}{6}{Evaluation Metrics}{subsection.1.3.3}{}}
+\newlabel{eq:psnr}{{5}{6}{Evaluation Metrics}{equation.1.3.5}{}}
+\newlabel{eq:ssim}{{6}{6}{Evaluation Metrics}{equation.1.3.6}{}}
+\newlabel{eq:fid}{{7}{6}{Evaluation Metrics}{equation.1.3.7}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}The PHQD Pipeline}{6}{section.1.4}\protected@file@percent }
+\newlabel{sec:method}{{4}{6}{The PHQD Pipeline}{section.1.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Overview}{6}{subsection.1.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Proposed pipeline for PHQD denoising model (dashed boxes: data, plain boxes: classical blocks, shaded box: quantum circuit). The MLP and U-Net baselines replace the hybrid denoiser.}}{7}{figure.1.1}\protected@file@percent }
+\newlabel{fig:architecture}{{1}{7}{Proposed pipeline for PHQD denoising model (dashed boxes: data, plain boxes: classical blocks, shaded box: quantum circuit). The MLP and U-Net baselines replace the hybrid denoiser}{figure.1.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Data and Preprocessing}{7}{subsection.1.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Convolutional Autoencoder}{7}{subsection.1.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}EPQD Denoiser}{7}{subsection.1.4.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Standard EPQD quantum configurations.}}{8}{table.1.2}\protected@file@percent }
+\newlabel{tab:configs}{{2}{8}{Standard EPQD quantum configurations}{table.1.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}EPQD-6Q-V2}{8}{subsection.1.4.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Stitching Network and Fold-Back}{8}{subsection.1.4.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Training}{9}{subsection.1.4.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Baselines}{9}{subsection.1.4.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Algorithms}{9}{subsection.1.4.9}\protected@file@percent }
+\newlabel{subsec:alg}{{4.9}{9}{Algorithms}{subsection.1.4.9}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Two-stage training of an EPQD denoiser}}{9}{algorithm.1}\protected@file@percent }
+\newlabel{alg:train}{{1}{9}{Algorithms}{algorithm.1}{}}
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Inference with PHQD}}{9}{algorithm.2}\protected@file@percent }
+\newlabel{alg:infer}{{2}{9}{Algorithms}{algorithm.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Circuit and Complexity}{10}{subsection.1.4.10}\protected@file@percent }
+\newlabel{subsec:complexity}{{4.10}{10}{Circuit and Complexity}{subsection.1.4.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Parameterized quantum circuit of the 4-qubit EPQD models: angle encoding, then $L$ layers of a CNOT ring and trainable \texttt  {Rot} gates, then Pauli-$Z$ readout.}}{10}{figure.1.2}\protected@file@percent }
+\newlabel{fig:circuit}{{2}{10}{Parameterized quantum circuit of the 4-qubit EPQD models: angle encoding, then $L$ layers of a CNOT ring and trainable \texttt {Rot} gates, then Pauli-$Z$ readout}{figure.1.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Trainable parameters of each model, counted from the layer sizes in the code (normalisation layers included, running statistics excluded).}}{10}{table.1.3}\protected@file@percent }
+\newlabel{tab:params}{{3}{10}{Trainable parameters of each model, counted from the layer sizes in the code (normalisation layers included, running statistics excluded)}{table.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11}Information Flow Through the Circuit}{10}{subsection.1.4.11}\protected@file@percent }
+\newlabel{subsec:flow}{{4.11}{10}{Information Flow Through the Circuit}{subsection.1.4.11}{}}
+\citation{fmnist}
+\citation{paszke}
+\citation{bergholm}
+\citation{kingma}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Experimental Setup}{11}{section.1.5}\protected@file@percent }
+\newlabel{sec:setup}{{5}{11}{Experimental Setup}{section.1.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Data and Noise}{11}{subsection.1.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Environment and Configuration}{11}{subsection.1.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Baselines and Metrics}{11}{subsection.1.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Training configuration. Multi-stage models use one number per stage.}}{12}{table.1.4}\protected@file@percent }
+\newlabel{tab:hyper}{{4}{12}{Training configuration. Multi-stage models use one number per stage}{table.1.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Results}{12}{section.1.6}\protected@file@percent }
+\newlabel{sec:results}{{6}{12}{Results}{section.1.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Quantitative Results}{12}{subsection.1.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Results at image level (MSE, PSNR, SSIM) for 32 test images, and FID for 1{,}000 test images. Best denoiser in bold.}}{12}{table.1.5}\protected@file@percent }
+\newlabel{tab:results}{{5}{12}{Results at image level (MSE, PSNR, SSIM) for 32 test images, and FID for 1{,}000 test images. Best denoiser in bold}{table.1.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Qualitative Results}{13}{subsection.1.6.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Reconstructions of the original image, the noisy latent image, the baselines and the EPQD models.}}{13}{figure.1.3}\protected@file@percent }
+\newlabel{fig:qualitative}{{3}{13}{Reconstructions of the original image, the noisy latent image, the baselines and the EPQD models}{figure.1.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}EPQD-6Q-V2 and Training Behaviors}{13}{subsection.1.6.3}\protected@file@percent }
+\newlabel{subsec:v2}{{6.3}{13}{EPQD-6Q-V2 and Training Behaviors}{subsection.1.6.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Computational Cost}{13}{subsection.1.6.4}\protected@file@percent }
+\newlabel{subsec:cost}{{6.4}{13}{Computational Cost}{subsection.1.6.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Reconstructions by the classical baselines, EPQD-L and EPQD-6Q-V2 for eight test images.}}{14}{figure.1.4}\protected@file@percent }
+\newlabel{fig:v2}{{4}{14}{Reconstructions by the classical baselines, EPQD-L and EPQD-6Q-V2 for eight test images}{figure.1.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Training loss curves of the EPQD models.}}{14}{figure.1.5}\protected@file@percent }
+\newlabel{fig:loss}{{5}{14}{Training loss curves of the EPQD models}{figure.1.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Discussion}{14}{section.1.7}\protected@file@percent }
+\newlabel{sec:discussion}{{7}{14}{Discussion}{section.1.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Interpretation of the Main Findings}{14}{subsection.1.7.1}\protected@file@percent }
+\citation{bowles}
+\citation{kolle}
+\citation{cacioppo}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Why the Hybrid Models Did Not Win}{15}{subsection.1.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}Comparison with Baselines and Previous Studies}{15}{subsection.1.7.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.4}Trade-offs and Unexpected Outcomes}{15}{subsection.1.7.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Is the Hybrid Model Justified?}{15}{subsection.1.7.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.6}Implications}{16}{subsection.1.7.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Limitations}{16}{section.1.8}\protected@file@percent }
+\newlabel{sec:limitations}{{8}{16}{Limitations}{section.1.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Conclusion and Future Work}{16}{section.1.9}\protected@file@percent }
+\newlabel{sec:conclusion}{{9}{16}{Conclusion and Future Work}{section.1.9}{}}
+\citation{fmnist}
+\bibstyle{splncs04}
+\bibdata{references}
+\bibcite{benedetti}{1}
+\bibcite{bergholm}{2}
+\bibcite{bowles}{3}
+\bibcite{cacioppo}{4}
+\bibcite{cerezo2}{5}
+\bibcite{cerezo}{6}
+\bibcite{cong}{7}
+\bibcite{du}{8}
+\bibcite{havlicek}{9}
+\bibcite{henderson}{10}
+\bibcite{fid}{11}
+\bibcite{ho}{12}
+\bibcite{huang}{13}
+\bibcite{kandala}{14}
+\bibcite{kingma}{15}
+\bibcite{kolle}{16}
+\bibcite{lloyd}{17}
+\bibcite{mari}{18}
+\bibcite{mcclean}{19}
+\bibcite{parigi}{20}
+\bibcite{paszke}{21}
+\bibcite{salinas}{22}
+\bibcite{preskill}{23}
+\bibcite{rombach}{24}
+\bibcite{romero}{25}
+\bibcite{unet}{26}
+\bibcite{schuld2}{27}
+\bibcite{schuld}{28}
+\bibcite{sim}{29}
+\bibcite{wang2}{30}
+\bibcite{wang}{31}
+\bibcite{fmnist}{32}
+\bibcite{zhang}{33}
+\bibcite{dncnn}{34}
+\gdef \@abspage@last{19}
